@@ -1,81 +1,141 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # MIT License — Copyright (c) 2021 LITUATUI
-# Copied from https://github.com/LITUATUI/M3UPT
+# Adapted from https://github.com/LITUATUI/M3UPT
 # See LICENSE in this repository.
 
-cd /home/runner/work/M3UPT/M3UPT/iptv-org-epg && npm install
+set -euo pipefail
 
-# M3UPT EPG
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+EPG_DIR="$SCRIPT_DIR"
+IPTV_EPG_DIR="${IPTV_EPG_DIR:-$REPO_ROOT/iptv-org-epg}"
+EPG_SCOPE="${EPG_SCOPE:-playlist}"
 
-npm run grab --- -c ../EPG/m3upt.channels.xml -o ../EPG/epg-m3upt.xml --days=7 --maxConnections=20
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
 
-# RTP EPG
+if [ ! -d "$IPTV_EPG_DIR" ]; then
+  echo "::error::iptv-org-epg directory not found at $IPTV_EPG_DIR" >&2
+  exit 1
+fi
 
-npm run grab --- -s rtp.pt -o ../EPG/epg-rtp-pt.xml --days=7 --maxConnections=20
+if [ ! -d "$IPTV_EPG_DIR/node_modules" ]; then
+  if [ -f "$IPTV_EPG_DIR/package-lock.json" ]; then
+    (cd "$IPTV_EPG_DIR" && npm ci --no-audit --no-fund)
+  else
+    (cd "$IPTV_EPG_DIR" && npm install --no-audit --no-fund)
+  fi
+fi
 
-# SIC EPG
+validate_xmltv() {
+  local xml_file="$1"
+  python3 - "$xml_file" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
 
-npm run grab --- -s opto.sic.pt -o ../EPG/epg-sic-pt.xml --days=7 --maxConnections=20
+path = sys.argv[1]
+try:
+    programmes = 0
+    channels = 0
+    for _, elem in ET.iterparse(path, events=("end",)):
+        if elem.tag == "programme":
+            programmes += 1
+            elem.clear()
+        elif elem.tag == "channel":
+            channels += 1
+            elem.clear()
+    if channels == 0 or programmes == 0:
+        print(f"XMLTV validation failed for {path}: channels={channels}, programmes={programmes}", file=sys.stderr)
+        sys.exit(1)
+    print(f"Validated {path}: {channels} channels, {programmes} programmes")
+except Exception as exc:
+    print(f"XMLTV parse error for {path}: {exc}", file=sys.stderr)
+    sys.exit(1)
+PY
+}
 
-# TVI EPG
+compress_and_install() {
+  local xml_file="$1"
+  local base_name="$2"
+  local also_gzip="${3:-0}"
 
-npm run grab --- -s tvi.iol.pt -o ../EPG/epg-tvi-pt.xml --days=7 --maxConnections=20
+  if ! validate_xmltv "$xml_file"; then
+    return 1
+  fi
 
-# SportTV EPG
+  xz -c -9 "$xml_file" > "$EPG_DIR/${base_name}.xml.xz.tmp"
+  mv -f "$EPG_DIR/${base_name}.xml.xz.tmp" "$EPG_DIR/${base_name}.xml.xz"
 
-npm run grab --- -s sporttv.pt -o ../EPG/epg-sporttv-pt.xml --days=7 --maxConnections=20
+  if [ "$also_gzip" = "1" ]; then
+    gzip -c -9 "$xml_file" > "$EPG_DIR/${base_name}.xml.gz.tmp"
+    mv -f "$EPG_DIR/${base_name}.xml.gz.tmp" "$EPG_DIR/${base_name}.xml.gz"
+  fi
+}
 
-# Vodafone PT EPG
+grab_epg() {
+  local base_name="$1"
+  local also_gzip="$2"
+  shift 2
 
-npm run grab --- -s vodafone.pt -o ../EPG/epg-vodafone-pt.xml --days=7 --maxConnections=20
+  local tmp_xml="$TMP_DIR/${base_name}.xml"
+  rm -f "$tmp_xml"
 
-# Nos EPG
+  if ! (cd "$IPTV_EPG_DIR" && npm run grab --- "$@" -o "$tmp_xml" --days=7 --maxConnections=20); then
+    echo "::warning::Grab failed for ${base_name}; keeping existing archive." >&2
+    return 1
+  fi
 
-npm run grab --- -s nostv.pt -o ../EPG/epg-nos-pt.xml --days=7 --maxConnections=20
+  if ! compress_and_install "$tmp_xml" "$base_name" "$also_gzip"; then
+    echo "::warning::Invalid/empty XMLTV for ${base_name}; keeping existing archive." >&2
+    return 1
+  fi
+}
 
-# Meo EPG
+fetch_url() {
+  local url="$1"
+  local dest="$2"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL --max-time 60 --retry 3 --retry-delay 5 -o "$dest" "$url"
+  else
+    wget -qO "$dest" --timeout=60 --tries=3 "$url"
+  fi
+}
 
-npm run grab --- -s meo.pt -o ../EPG/epg-meo-pt.xml --days=7 --maxConnections=20
+REQUIRED_FAILED=0
 
-# Mi.tv EPG
+# Primary playlist EPG (required)
+if ! grab_epg "epg-m3upt" 1 -c "$EPG_DIR/m3upt.channels.xml"; then
+  echo "::error::Primary epg-m3upt grab failed." >&2
+  REQUIRED_FAILED=1
+fi
 
-npm run grab --- -c sites/mi.tv/mi.tv_br.channels.xml -o ../EPG/epg-mitv-br.xml --days=7 --maxConnections=20
+if [ "$EPG_SCOPE" = "all" ]; then
+  LOCO_XML="$TMP_DIR/epg-locomotion.xml"
+  if fetch_url "http://epg.locomotiontv.com/guia.xml" "$LOCO_XML"; then
+    compress_and_install "$LOCO_XML" "epg-locomotion" 0 || true
+  else
+    echo "::warning::Failed to download Locomotion EPG; keeping existing archive." >&2
+  fi
+  grab_epg "epg-rtp-pt" 0 -s rtp.pt || true
+  grab_epg "epg-sic-pt" 0 -s opto.sic.pt || true
+  grab_epg "epg-tvi-pt" 0 -s tvi.iol.pt || true
+  grab_epg "epg-sporttv-pt" 0 -s sporttv.pt || true
+  grab_epg "epg-vodafone-pt" 0 -s vodafone.pt || true
+  grab_epg "epg-nos-pt" 0 -s nostv.pt || true
+  grab_epg "epg-meo-pt" 0 -s meo.pt || true
+  grab_epg "epg-mitv-br" 0 -c sites/mi.tv/mi.tv_br.channels.xml || true
+  grab_epg "epg-vivoplay-br" 0 -s vivoplay.com.br || true
+  grab_epg "epg-sky-it" 0 -s guidatv.sky.it || true
+  grab_epg "epg-sky-uk" 0 -s sky.com || true
+  grab_epg "epg-freeview-uk" 0 -s freeview.co.uk || true
 
-# Vivo Play EPG
+  RYTEC_XZ="$TMP_DIR/epg-rytec-pt.xml.xz"
+  if fetch_url "http://www.xmltvepg.nl/rytecPT.xz" "$RYTEC_XZ" && xz -t "$RYTEC_XZ"; then
+    mv -f "$RYTEC_XZ" "$EPG_DIR/epg-rytec-pt.xml.xz"
+  else
+    echo "::warning::Failed to download or verify Rytec PT EPG; keeping existing archive." >&2
+  fi
+fi
 
-npm run grab --- -s vivoplay.com.br -o ../EPG/epg-vivoplay-br.xml --days=7 --maxConnections=20
-
-# Sky IT EPG
-
-npm run grab --- -s guidatv.sky.it -o ../EPG/epg-sky-it.xml --days=7 --maxConnections=20
-
-# Sky UK EPG
-
-npm run grab --- -s sky.com -o ../EPG/epg-sky-uk.xml --days=7 --maxConnections=20
-
-# Freeview Play EPG
-
-npm run grab --- -s freeview.co.uk -o ../EPG/epg-freeview-uk.xml --days=7 --maxConnections=20
-
-# Sky DE EPG
-
-# npm run grab --- -s sky.de -o ../EPG/epg-sky-de.xml --days=7 --maxConnections=20
-
-# Rytec EPG
-
-cd ../EPG && wget -O epg-rytec-pt.xml.xz "http://www.xmltvepg.nl/rytecPT.xz"
-
-# Locomotion EPG
-
-wget -O epg-locomotion.xml http://epg.locomotiontv.com/guia.xml
-
-# Compress EPG xml files
-
-xz -k -f -9 epg*.xml && gzip -k -f -9 epg-m3upt.xml
-
-# Remove EPG xml files
-
-rm epg*.xml
-
-exit 0
+exit "$REQUIRED_FAILED"

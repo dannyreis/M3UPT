@@ -1,37 +1,35 @@
 # MIT License — Copyright (c) 2021 LITUATUI
-# Copied from https://github.com/LITUATUI/M3UPT
+# Adapted from https://github.com/LITUATUI/M3UPT
 # See LICENSE in this repository.
 name: Update streams
+
 on:
   schedule:
     - cron: "0 */2 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: repo-main-write
+  cancel-in-progress: false
+
 jobs:
-  Update-streams:
+  update-streams:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-    
-      - name: checkout
+      - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: update streams
-        run: cd M3U && bash streams.sh
+      - name: Update stream tokens
+        run: bash M3U/streams.sh
 
-      - name: setup git config
+      - name: Configure git
         run: |
           git config user.name "🚀 HAL 9000"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: commit
-        run: |
-          git pull origin main
-          git add M3U/
-          if git diff --cached --quiet; then
-            echo "No stream changes to commit."
-          else
-            git commit -m "Update streams"
-            git push origin main
-          fi
+      - name: Commit and push changes
+        run: bash scripts/git_commit_and_push.sh "Update streams" M3U/

@@ -1,43 +1,64 @@
 # MIT License — Copyright (c) 2021 LITUATUI
-# Copied from https://github.com/LITUATUI/M3UPT
+# Adapted from https://github.com/LITUATUI/M3UPT
 # See LICENSE in this repository.
 name: Update EPG
+
 on:
   schedule:
-    - cron: "0 0 * * *"
+    # Staggered away from streams.yml (00:00 UTC) and sync-upstream.yml (03:15 UTC)
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: "Which EPG guides to build"
+        required: false
+        default: "playlist"
+        type: choice
+        options:
+          - playlist
+          - all
 
 permissions:
   contents: write
 
+concurrency:
+  group: repo-main-write
+  cancel-in-progress: false
+
 jobs:
-  Update-EPG:
+  update-epg:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-    
-      - name: checkout
+      - name: Checkout repository
         uses: actions/checkout@v5
-        
-      - name: checkout iptv-org/epg repo
+
+      - name: Checkout iptv-org/epg
         uses: actions/checkout@v5
         with:
-         repository: iptv-org/epg
-         path: iptv-org-epg
+          repository: iptv-org/epg
+          path: iptv-org-epg
 
-      - name: update EPG
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: iptv-org-epg/package-lock.json
+
+      - name: Install iptv-org/epg dependencies
+        working-directory: iptv-org-epg
+        run: npm ci --no-audit --no-fund
+
+      - name: Update EPG
+        env:
+          EPG_SCOPE: ${{ inputs.scope || 'playlist' }}
         run: bash EPG/EPG.sh
 
-      - name: setup git config
+      - name: Configure git
         run: |
           git config user.name "🤖 R2-D2"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: commit
-        run: |
-          git pull origin main
-          git add EPG/
-          if git diff --cached --quiet; then
-            echo "No EPG changes to commit."
-          else
-            git commit -m "Update EPG"
-            git push origin main
-          fi
+      - name: Commit and push changes
+        run: bash scripts/git_commit_and_push.sh "Update EPG" EPG/

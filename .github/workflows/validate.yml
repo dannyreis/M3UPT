@@ -1,0 +1,41 @@
+name: Validate playlist
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "M3U/**"
+      - "EPG/m3upt.channels.xml"
+      - "logos/**"
+      - "scripts/**"
+      - ".github/workflows/**"
+  pull_request:
+  schedule:
+    # Weekly Monday 06:00 UTC stream health check
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      check_streams:
+        description: "Probe key Portuguese streams over HTTP"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Validate playlist, logos, tokens, and EPG archives
+        run: python3 scripts/validate_playlist.py
+
+      - name: Probe key Portuguese streams
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.check_streams)
+        run: python3 scripts/validate_playlist.py --check-streams
