@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Secondary iptv-org/epg fallback sources used only when the primary source in
+m3upt.channels.xml returns 0 programmes for a channel.
+-->
+<channels>
+  <channel site="tv.post.lu" site_id="2d700b20-8099-11e9-b5ca-f345a2ed0fbe" lang="pt" xmltv_id="TVIInternacional.pt">TVI Internacional</channel>
+</channels>

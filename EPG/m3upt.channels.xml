@@ -24,7 +24,7 @@ See LICENSE in this repository.
   <channel site="nostv.pt" site_id="107" lang="pt" xmltv_id="RTPMadeira.pt">RTP Madeira</channel>
   <channel site="nostv.pt" site_id="27" lang="pt" xmltv_id="RTPAfrica.pt">RTP África</channel>
   <channel site="rtp.pt" site_id="lis#5" lang="pt" xmltv_id="RTPMundo.pt">RTP Mundo</channel>
-  <channel site="tvi.iol.pt" site_id="tviinternacional" lang="pt" xmltv_id="TVIInternacional.pt">TVI Internacional</channel>
+  <channel site="tv.blue.ch" site_id="1483" lang="pt" xmltv_id="TVIInternacional.pt">TVI Internacional</channel>
   <channel site="nostv.pt" site_id="423" lang="pt" xmltv_id="PortoCanal.pt">Porto Canal</channel>
   <channel site="nostv.pt" site_id="565" lang="pt" xmltv_id="Canal11.pt">Canal 11</channel>
   <channel site="meo.pt" site_id="CONECTV" lang="pt" xmltv_id="ConecTVAlgarve.pt">ConecTV Algarve</channel>

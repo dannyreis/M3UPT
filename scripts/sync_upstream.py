@@ -44,6 +44,15 @@ EXCLUDED_PT_TVG_IDS = {
     "TVManaBrasil.pt",
     "TVCancaoNova.pt",
 }
+# Override broken upstream EPG site mappings with working Portuguese-language sources.
+EPG_CHANNEL_OVERRIDES = {
+    "TVIInternacional.pt": {
+        "site": "tv.blue.ch",
+        "site_id": "1483",
+        "lang": "pt",
+        "text": "TVI Internacional",
+    },
+}
 LOGO_FIXES = {
     "/logos/RTP-Mundo.png": "/logos/RTPMundo.pt.png",
     "/logos/RTP-África.png": "/logos/RTPAfrica.pt.png",
@@ -170,6 +179,14 @@ def sync_channels_xml(upstream_xml: pathlib.Path, local_xml: pathlib.Path, allow
         "<channels>",
     ]
     for elem in kept_channels:
+        xid = elem.get("xmltv_id", "")
+        if xid in EPG_CHANNEL_OVERRIDES:
+            ov = EPG_CHANNEL_OVERRIDES[xid]
+            elem = ET.Element(
+                "channel",
+                {"site": ov["site"], "site_id": ov["site_id"], "lang": ov["lang"], "xmltv_id": xid},
+            )
+            elem.text = ov["text"]
         lines.append("  " + ET.tostring(elem, encoding="unicode").strip())
     lines.append("</channels>")
     rendered = "\n".join(lines) + "\n"

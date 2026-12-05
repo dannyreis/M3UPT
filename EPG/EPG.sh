@@ -88,8 +88,27 @@ grab_epg() {
     return 1
   fi
 
-  if [ -n "$backfill_channels" ] && [ -n "$FALLBACK_EPG_URL" ]; then
-    python3 "$REPO_ROOT/scripts/backfill_epg.py" "$tmp_xml" "$backfill_channels" --fallback-url "$FALLBACK_EPG_URL" || true
+  if [ -n "$backfill_channels" ]; then
+    # Tier 2: Secondary iptv-org/epg fallback sources (only grabbed if any listed channel had 0 programmes)
+    if [ -f "$EPG_DIR/fallback.channels.xml" ]; then
+      local missing_cfg="$TMP_DIR/${base_name}.missing.channels.xml"
+      local fallback_xml="$TMP_DIR/${base_name}.fallback.xml"
+      rm -f "$missing_cfg" "$fallback_xml"
+      python3 "$REPO_ROOT/scripts/backfill_epg.py" "$tmp_xml" "$backfill_channels" \
+        --write-missing-channels "$EPG_DIR/fallback.channels.xml" "$missing_cfg" || true
+      if [ -f "$missing_cfg" ]; then
+        if (cd "$IPTV_EPG_DIR" && npm run grab --- -c "$missing_cfg" -o "$fallback_xml" --days=7 --maxConnections=20); then
+          python3 "$REPO_ROOT/scripts/backfill_epg.py" "$tmp_xml" "$backfill_channels" --fallback-file "$fallback_xml" || true
+        else
+          echo "::warning::Secondary iptv-org/epg fallback grab failed." >&2
+        fi
+      fi
+    fi
+
+    # Tier 3: External iptv-epg.org fallback for any channel still at 0 programmes (e.g. TVI Ficção)
+    if [ -n "$FALLBACK_EPG_URL" ]; then
+      python3 "$REPO_ROOT/scripts/backfill_epg.py" "$tmp_xml" "$backfill_channels" --fallback-url "$FALLBACK_EPG_URL" || true
+    fi
   fi
 
   if ! compress_and_install "$tmp_xml" "$base_name" "$also_gzip"; then
