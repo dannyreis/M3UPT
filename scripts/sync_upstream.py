@@ -26,7 +26,22 @@ UPSTREAM_RAW_PREFIX = "https://raw.githubusercontent.com/LITUATUI/M3UPT/main/"
 CUSTOM_TVG_IDS = ("RTP1.pt", "RTP2.pt", "SIC.pt")
 ALLOWED_GROUPS = {"TV"}
 EXTRA_PT_TVG_IDS = {"EuronewsPortuguese.fr"}
-EXCLUDED_PT_TVG_IDS = {"TVE24h.pt"}
+EXCLUDED_PT_TVG_IDS = {
+    "TVE24h.pt",
+    "Famatv.pt",
+    "TDS.pt",
+    "NMTTV.pt",
+    "RFPtv.pt",
+    "AssimePortugal.pt",
+    "ONFM.pt",
+    "RadioSines.pt",
+    "KuriakosCine.pt",
+    "KuriakosKids.pt",
+    "KuriakosMusic.pt",
+    "TVMana1.pt",
+    "TVMana2.pt",
+    "TVManaBrasil.pt",
+}
 LOGO_FIXES = {
     "/logos/RTP-Mundo.png": "/logos/RTPMundo.pt.png",
     "/logos/RTP-África.png": "/logos/RTPAfrica.pt.png",

@@ -140,67 +140,16 @@ https://production-fast-sic.content.okast.tv/fa2e8c4385712f9aa54bbe52b1bd9b6b/ch
 #EXTVLCOPT:http-referrer=https://portocanal.fcporto.pt/
 https://pull-live-156-1.global.ssl.fastly.net/pc5865dc25400thmb-ea6bf03b14fa318f7133/smil:pc1-jhrgyuoqe5865db-68tkgb14fa318f7133f03.smil/manifest.mpd
 
-#EXTINF:-1 group-title="TV" tvg-id="Famatv.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/Famatv.pt.png",Fama TV
-#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:161.0) Gecko/20100101 Firefox/161.0"
-#EXTVLCOPT:http-origin=https://famaradio.tv
-#EXTVLCOPT:http-referrer=https://famaradio.tv/
-https://tv2.fastcast4u.com:3310/live/famatvlive.m3u8
-
 #EXTINF:-1 group-title="TV" tvg-id="ConecTVAlgarve.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/ConecTVAlgarve.pt.png",ConecTV Algarve
 #EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:161.0) Gecko/20100101 Firefox/161.0"
 #EXTVLCOPT:http-referrer=https://stream01.msolutionbrasil.com.br/conectv/player.html
 https://stream01.msolutionbrasil.com.br/hls/conectv/live.m3u8
-
-#EXTINF:-1 group-title="TV" tvg-id="TDS.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/TDS.pt.png",TDS
-#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:161.0) Gecko/20100101 Firefox/161.0"
-#EXTVLCOPT:http-referrer=https://televisaodosul.pt/
-https://load-balancer.azotosolutions.com/cdnedge36/canale5/playlist.m3u8
-
-#EXTINF:-1 group-title="TV" tvg-id="NMTTV.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/NMTTV.pt.png",NMT TV
-#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:161.0) Gecko/20100101 Firefox/161.0"
-#EXTVLCOPT:http-origin=https://www.naminhaterra.com
-#EXTVLCOPT:http-referrer=https://www.naminhaterra.com/
-https://rtmp.w2.stream-sx.com/live/K6Ole9wB/index.m3u8
-
-#EXTINF:-1 group-title="TV" tvg-id="RFPtv.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/RFPtv.pt.png",RFPtv
-#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:161.0) Gecko/20100101 Firefox/161.0"
-#EXTVLCOPT:http-origin=https://video.kingcast.com.br
-https://video03.logicahost.com.br/rfptv/rfptv/playlist.m3u8
-
-#EXTINF:-1 group-title="TV" tvg-id="AssimePortugal.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/AssimePortugal.pt.png",Assim é Portugal
-#EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:161.0) Gecko/20100101 Firefox/161.0"
-#https://cdn-tiva-video04-logicahost-com-br.soultv.com.br/assimeportugal/assimeportugal/playlist.m3u8
-https://video04.logicahost.com.br/assimeportugal/assimeportugal/playlist.m3u8
-
-#EXTINF:-1 group-title="TV" tvg-id="ONFM.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/ONFM.pt.png",On FM Portugal
-https://5ce9406b73c33.streamlock.net/ONFM/livestream/playlist.m3u8
-
-#EXTINF:-1 group-title="TV" tvg-id="RadioSines.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/RadioSines.pt.png",Rádio Sines
-https://load-balancer.azotosolutions.com/cdnedge19/smil:live19.smil/playlist.m3u8
 
 #EXTINF:-1 group-title="TV" tvg-id="Canal11.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/Canal11.pt.png",Canal 11 Internacional
 https://dy4isoelz3s0x.cloudfront.net/0_hd.m3u8
 
 #EXTINF:-1 group-title="TV" tvg-id="KuriakosTV.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/KuriakosTV.pt.png",Kuriakos TV
 https://w1.manasat.com/ktv/ktv.smil/playlist.m3u8
-
-#EXTINF:-1 group-title="TV" tvg-id="KuriakosCine.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/KuriakosCine.pt.png",Kuriakos Cine
-https://w2.manasat.com/kcine/kcine.smil/playlist.m3u8
-
-#EXTINF:-1 group-title="TV" tvg-id="KuriakosKids.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/KuriakosKids.pt.png",Kuriakos Kids
-https://w2.manasat.com/kkids/kkids.smil/playlist.m3u8
-
-#EXTINF:-1 group-title="TV" tvg-id="KuriakosMusic.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/KuriakosMusic.pt.png",Kuriakos Music
-https://w2.manasat.com/kmusic/kmusic.smil/playlist.m3u8
-
-#EXTINF:-1 group-title="TV" tvg-id="TVMana1.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/TVMana1.pt.png",TV Maná 1
-https://w1.manasat.com/tvmana-1/smil:tvmana-1.smil/playlist.m3u8
-
-#EXTINF:-1 group-title="TV" tvg-id="TVMana2.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/TVMana2.pt.png",TV Maná 2
-https://w1.manasat.com/tvmana-2/smil:tvmana-2.smil/playlist.m3u8
-
-#EXTINF:-1 group-title="TV" tvg-id="TVManaBrasil.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/TVManaBrasil.pt.png",TV Maná Brasil
-https://w1.manasat.com/tvmana-brasil/smil:tvmana-brasil.smil/playlist.m3u8
 
 #EXTINF:-1 group-title="TV" tvg-id="TVCancaoNova.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/TVCancaoNova.pt.png",Canção Nova
 https://5c65286fc6ace.streamlock.net/cancaonova/CancaoNova.stream_720p/playlist.m3u8

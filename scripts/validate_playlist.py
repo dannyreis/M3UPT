@@ -17,7 +17,22 @@ import xml.etree.ElementTree as ET
 REQUIRED_TV_IDS = ("RTP1.pt", "RTP2.pt", "SIC.pt", "TVI.pt")
 ALLOWED_GROUPS = {"TV"}
 EXTRA_PT_TVG_IDS = {"EuronewsPortuguese.fr"}
-EXCLUDED_PT_TVG_IDS = {"TVE24h.pt"}
+EXCLUDED_PT_TVG_IDS = {
+    "TVE24h.pt",
+    "Famatv.pt",
+    "TDS.pt",
+    "NMTTV.pt",
+    "RFPtv.pt",
+    "AssimePortugal.pt",
+    "ONFM.pt",
+    "RadioSines.pt",
+    "KuriakosCine.pt",
+    "KuriakosKids.pt",
+    "KuriakosMusic.pt",
+    "TVMana1.pt",
+    "TVMana2.pt",
+    "TVManaBrasil.pt",
+}
 HEALTH_CHECK_IDS = (
     "RTP1.pt",
     "RTP2.pt",
