@@ -147,9 +147,3 @@ https://stream01.msolutionbrasil.com.br/hls/conectv/live.m3u8
 
 #EXTINF:-1 group-title="TV" tvg-id="Canal11.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/Canal11.pt.png",Canal 11 Internacional
 https://dy4isoelz3s0x.cloudfront.net/0_hd.m3u8
-
-#EXTINF:-1 group-title="TV" tvg-id="KuriakosTV.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/KuriakosTV.pt.png",Kuriakos TV
-https://w1.manasat.com/ktv/ktv.smil/playlist.m3u8
-
-#EXTINF:-1 group-title="TV" tvg-id="TVCancaoNova.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/TVCancaoNova.pt.png",Canção Nova
-https://5c65286fc6ace.streamlock.net/cancaonova/CancaoNova.stream_720p/playlist.m3u8

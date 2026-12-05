@@ -27,7 +27,5 @@ See LICENSE in this repository.
   <channel site="tvi.iol.pt" site_id="tviinternacional" lang="pt" xmltv_id="TVIInternacional.pt">TVI Internacional</channel>
   <channel site="nostv.pt" site_id="423" lang="pt" xmltv_id="PortoCanal.pt">Porto Canal</channel>
   <channel site="nostv.pt" site_id="565" lang="pt" xmltv_id="Canal11.pt">Canal 11</channel>
-  <channel site="nostv.pt" site_id="426" lang="pt" xmltv_id="KuriakosTV.pt">Kuriakos TV</channel>
-  <channel site="nostv.pt" site_id="142" lang="pt" xmltv_id="TVCancaoNova.pt">Canção Nova</channel>
   <channel site="meo.pt" site_id="CONECTV" lang="pt" xmltv_id="ConecTVAlgarve.pt">ConecTV Algarve</channel>
 </channels>

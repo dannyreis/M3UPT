@@ -35,12 +35,14 @@ EXCLUDED_PT_TVG_IDS = {
     "AssimePortugal.pt",
     "ONFM.pt",
     "RadioSines.pt",
+    "KuriakosTV.pt",
     "KuriakosCine.pt",
     "KuriakosKids.pt",
     "KuriakosMusic.pt",
     "TVMana1.pt",
     "TVMana2.pt",
     "TVManaBrasil.pt",
+    "TVCancaoNova.pt",
 }
 LOGO_FIXES = {
     "/logos/RTP-Mundo.png": "/logos/RTPMundo.pt.png",

@@ -26,12 +26,14 @@ EXCLUDED_PT_TVG_IDS = {
     "AssimePortugal.pt",
     "ONFM.pt",
     "RadioSines.pt",
+    "KuriakosTV.pt",
     "KuriakosCine.pt",
     "KuriakosKids.pt",
     "KuriakosMusic.pt",
     "TVMana1.pt",
     "TVMana2.pt",
     "TVManaBrasil.pt",
+    "TVCancaoNova.pt",
 }
 HEALTH_CHECK_IDS = (
     "RTP1.pt",
