@@ -11,6 +11,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 EPG_DIR="$SCRIPT_DIR"
 IPTV_EPG_DIR="${IPTV_EPG_DIR:-$REPO_ROOT/iptv-org-epg}"
 EPG_SCOPE="${EPG_SCOPE:-playlist}"
+FALLBACK_EPG_URL="${FALLBACK_EPG_URL:-https://iptv-epg.org/files/epg-pt.xml.gz}"
 
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
@@ -76,7 +77,8 @@ compress_and_install() {
 grab_epg() {
   local base_name="$1"
   local also_gzip="$2"
-  shift 2
+  local backfill_channels="${3:-}"
+  shift 3
 
   local tmp_xml="$TMP_DIR/${base_name}.xml"
   rm -f "$tmp_xml"
@@ -84,6 +86,10 @@ grab_epg() {
   if ! (cd "$IPTV_EPG_DIR" && npm run grab --- "$@" -o "$tmp_xml" --days=7 --maxConnections=20); then
     echo "::warning::Grab failed for ${base_name}; keeping existing archive." >&2
     return 1
+  fi
+
+  if [ -n "$backfill_channels" ] && [ -n "$FALLBACK_EPG_URL" ]; then
+    python3 "$REPO_ROOT/scripts/backfill_epg.py" "$tmp_xml" "$backfill_channels" --fallback-url "$FALLBACK_EPG_URL" || true
   fi
 
   if ! compress_and_install "$tmp_xml" "$base_name" "$also_gzip"; then
@@ -105,7 +111,7 @@ fetch_url() {
 REQUIRED_FAILED=0
 
 # Primary playlist EPG (required)
-if ! grab_epg "epg-m3upt" 1 -c "$EPG_DIR/m3upt.channels.xml"; then
+if ! grab_epg "epg-m3upt" 1 "$EPG_DIR/m3upt.channels.xml" -c "$EPG_DIR/m3upt.channels.xml"; then
   echo "::error::Primary epg-m3upt grab failed." >&2
   REQUIRED_FAILED=1
 fi
@@ -117,18 +123,18 @@ if [ "$EPG_SCOPE" = "all" ]; then
   else
     echo "::warning::Failed to download Locomotion EPG; keeping existing archive." >&2
   fi
-  grab_epg "epg-rtp-pt" 0 -s rtp.pt || true
-  grab_epg "epg-sic-pt" 0 -s opto.sic.pt || true
-  grab_epg "epg-tvi-pt" 0 -s tvi.iol.pt || true
-  grab_epg "epg-sporttv-pt" 0 -s sporttv.pt || true
-  grab_epg "epg-vodafone-pt" 0 -s vodafone.pt || true
-  grab_epg "epg-nos-pt" 0 -s nostv.pt || true
-  grab_epg "epg-meo-pt" 0 -s meo.pt || true
-  grab_epg "epg-mitv-br" 0 -c sites/mi.tv/mi.tv_br.channels.xml || true
-  grab_epg "epg-vivoplay-br" 0 -s vivoplay.com.br || true
-  grab_epg "epg-sky-it" 0 -s guidatv.sky.it || true
-  grab_epg "epg-sky-uk" 0 -s sky.com || true
-  grab_epg "epg-freeview-uk" 0 -s freeview.co.uk || true
+  grab_epg "epg-rtp-pt" 0 "" -s rtp.pt || true
+  grab_epg "epg-sic-pt" 0 "" -s opto.sic.pt || true
+  grab_epg "epg-tvi-pt" 0 "" -s tvi.iol.pt || true
+  grab_epg "epg-sporttv-pt" 0 "" -s sporttv.pt || true
+  grab_epg "epg-vodafone-pt" 0 "" -s vodafone.pt || true
+  grab_epg "epg-nos-pt" 0 "" -s nostv.pt || true
+  grab_epg "epg-meo-pt" 0 "" -s meo.pt || true
+  grab_epg "epg-mitv-br" 0 "" -c sites/mi.tv/mi.tv_br.channels.xml || true
+  grab_epg "epg-vivoplay-br" 0 "" -s vivoplay.com.br || true
+  grab_epg "epg-sky-it" 0 "" -s guidatv.sky.it || true
+  grab_epg "epg-sky-uk" 0 "" -s sky.com || true
+  grab_epg "epg-freeview-uk" 0 "" -s freeview.co.uk || true
 
   RYTEC_XZ="$TMP_DIR/epg-rytec-pt.xml.xz"
   if fetch_url "http://www.xmltvepg.nl/rytecPT.xz" "$RYTEC_XZ" && xz -t "$RYTEC_XZ"; then
