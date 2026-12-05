@@ -77,7 +77,10 @@ https://streaming-live.rtp.pt/liverepeater/rtpmem.smil/playlist.m3u8
 #EXTVLCOPT:http-user-agent="Mozilla/5.0 (X11; Linux x86_64; rv:161.0) Gecko/20100101 Firefox/161.0"
 #EXTVLCOPT:http-origin=https://www.rtp.pt
 #EXTVLCOPT:http-referrer=https://www.rtp.pt/play/direto/rtpacores
-#KODIPROP:inputstream.adaptive.drm_legacy=org.w3.clearkey|361dcf6c7722365988b3dc92032a668c:b94b292f59fbc04d3bad05116341259c
+#KODIPROP:inputstream=inputstream.adaptive
+#KODIPROP:inputstream.adaptive.manifest_type=mpd
+#KODIPROP:inputstream.adaptive.license_type=org.w3.clearkey
+#KODIPROP:inputstream.adaptive.license_key=361dcf6c7722365988b3dc92032a668c:b94b292f59fbc04d3bad05116341259c
 https://streaming-live.rtp.pt/liverepeater/rtpacoresHD.smil/manifest.mpd
 
 #EXTINF:-1 group-title="TV" tvg-id="RTPMadeira.pt" tvg-logo="https://raw.githubusercontent.com/dannyreis/M3UPT/main/logos/RTPMadeira.pt.png",RTP Madeira

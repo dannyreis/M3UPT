@@ -239,6 +239,9 @@ def main() -> int:
             if not is_pt:
                 errors.append(f"Non-Portugal entry found ({tid}): {extinf[:80]}")
         if is_active and m_group and m_group.group(1) == "TV" and m_id:
+            for l in block:
+                if l.startswith(("#KODIPROP:inputstream.adaptive.drm_legacy=", "#KODIPROP:inputstream.adaptive.drm=")):
+                    errors.append(f"Unexpanded Kodi v21/v22 DRM tag (breaks TiviMate): {l[:80]}")
             tvg_id = m_id.group(1)
             tv_ids_seen[tvg_id] = tv_ids_seen.get(tvg_id, 0) + 1
             if tvg_id in HEALTH_CHECK_IDS and tvg_id not in health_targets:

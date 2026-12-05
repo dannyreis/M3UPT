@@ -228,6 +228,39 @@ def sync_m3u8_files(upstream_m3u_dir: pathlib.Path, local_m3u_dir: pathlib.Path)
     return changed
 
 
+def expand_clearkey_kodiprops(block: list[str]) -> list[str]:
+    """Expand Kodi v21/v22 ClearKey DRM tags into TiviMate-compatible multi-line KODIPROP tags."""
+    out: list[str] = []
+    for line in block:
+        key: str | None = None
+        m_legacy = re.match(
+            r"^#KODIPROP:inputstream\.adaptive\.drm_legacy=org\.w3\.clearkey\|([0-9a-fA-F]+:[0-9a-fA-F]+)\s*$",
+            line,
+        )
+        if m_legacy:
+            key = m_legacy.group(1)
+        else:
+            m_json = re.search(
+                r'^#KODIPROP:inputstream\.adaptive\.drm=.*"org\.w3\.clearkey".*"keyids":\{"([0-9a-fA-F]+)":"([0-9a-fA-F]+)"\}',
+                line,
+            )
+            if m_json:
+                key = f"{m_json.group(1)}:{m_json.group(2)}"
+
+        if key:
+            out.extend(
+                [
+                    "#KODIPROP:inputstream=inputstream.adaptive",
+                    "#KODIPROP:inputstream.adaptive.manifest_type=mpd",
+                    "#KODIPROP:inputstream.adaptive.license_type=org.w3.clearkey",
+                    f"#KODIPROP:inputstream.adaptive.license_key={key}",
+                ]
+            )
+        else:
+            out.append(line)
+    return out
+
+
 def build_playlist(
     upstream_playlist: pathlib.Path,
     custom_entries_text: str,
@@ -295,7 +328,7 @@ def build_playlist(
             continue
 
         kept_tvg_ids.add(tvg_id)
-        filtered_blocks.append(block)
+        filtered_blocks.append(expand_clearkey_kodiprops(block))
 
     if not injected:
         raise RuntimeError("Could not locate '# 📺 TV' section marker in upstream M3UPT.m3u")
