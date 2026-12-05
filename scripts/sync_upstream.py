@@ -105,19 +105,29 @@ def update_custom_entries(custom_path: pathlib.Path, drm_updates: dict[str, tupl
     return result
 
 
-def sync_logos(upstream_logos: pathlib.Path, local_logos: pathlib.Path) -> int:
-    if not upstream_logos.is_dir():
-        return 0
+def sync_logos(
+    upstream_logos: pathlib.Path,
+    local_logos: pathlib.Path,
+    used_logos: set[str],
+) -> tuple[int, int]:
     local_logos.mkdir(parents=True, exist_ok=True)
-    changed = 0
-    for src in upstream_logos.iterdir():
-        if not src.is_file():
-            continue
-        dst = local_logos / src.name
-        if not dst.exists() or dst.read_bytes() != src.read_bytes():
-            shutil.copy2(src, dst)
-            changed += 1
-    return changed
+    updated = 0
+    if upstream_logos.is_dir():
+        for name in sorted(used_logos):
+            src = upstream_logos / name
+            if not src.is_file():
+                continue
+            dst = local_logos / name
+            if not dst.exists() or dst.read_bytes() != src.read_bytes():
+                shutil.copy2(src, dst)
+                updated += 1
+
+    removed = 0
+    for dst in list(local_logos.iterdir()):
+        if dst.is_file() and dst.name not in used_logos:
+            dst.unlink()
+            removed += 1
+    return updated, removed
 
 
 def is_portugal_tvg_id(tvg_id: str) -> bool:
@@ -187,21 +197,25 @@ def sync_m3u8_files(upstream_m3u_dir: pathlib.Path, local_m3u_dir: pathlib.Path)
 def build_playlist(
     upstream_playlist: pathlib.Path,
     custom_entries_text: str,
-    local_logos: pathlib.Path,
+    logo_dirs: list[pathlib.Path],
     target_prefix: str,
-) -> tuple[str, set[str]]:
+) -> tuple[str, set[str], set[str]]:
     raw = upstream_playlist.read_text(encoding="utf-8").replace("\r\n", "\n")
     raw = raw.replace(UPSTREAM_RAW_PREFIX, target_prefix)
 
     for bad_suffix, good_suffix in LOGO_FIXES.items():
-        target_logo = local_logos / pathlib.Path(good_suffix).name
-        if target_logo.is_file():
+        good_name = pathlib.Path(good_suffix).name
+        if any((d / good_name).is_file() for d in logo_dirs):
             raw = raw.replace(bad_suffix, good_suffix)
 
     # Keep only the playlist header + active Portugal '# 📺 TV' entries (with our custom RTP1/RTP2/SIC injected).
     lines = raw.splitlines()
     if lines and lines[0].startswith("#EXTM3U"):
-        lines[0] = f'#EXTM3U url-tvg="{target_prefix}EPG/epg-m3upt.xml.xz"'
+        lines[0] = f'#EXTM3U url-tvg="{target_prefix}EPG/epg-m3upt.xml.gz"'
+    for i, line in enumerate(lines[:5]):
+        if line.startswith("# M3UPT"):
+            lines[i] = "# M3UPT - IPTV playlist in M3U format with live TV stations from Portugal. Public and official streams only."
+            break
 
     blocks = split_blocks(lines)
     filtered_blocks: list[list[str]] = []
@@ -252,7 +266,9 @@ def build_playlist(
     if not injected:
         raise RuntimeError("Could not locate '# 📺 TV' section marker in upstream M3UPT.m3u")
 
-    return "\n\n".join("\n".join(b) for b in filtered_blocks) + "\n", kept_tvg_ids
+    playlist_text = "\n\n".join("\n".join(b) for b in filtered_blocks) + "\n"
+    used_logos = set(re.findall(re.escape(f"{target_prefix}logos/") + r'([^"]+)', playlist_text))
+    return playlist_text, kept_tvg_ids, used_logos
 
 
 def main() -> int:
@@ -284,7 +300,6 @@ def main() -> int:
         if not upstream_playlist.is_file():
             raise FileNotFoundError(f"Upstream playlist not found at {upstream_playlist}")
 
-        logo_changes = sync_logos(upstream_dir / "logos", repo_root / "logos")
         m3u8_changes = sync_m3u8_files(upstream_dir / "M3U", repo_root / "M3U")
 
         upstream_text = upstream_playlist.read_text(encoding="utf-8")
@@ -292,12 +307,13 @@ def main() -> int:
         custom_entries_path = repo_root / "M3U" / "custom_entries.m3u"
         custom_entries_text = update_custom_entries(custom_entries_path, drm_updates, target_prefix)
 
-        new_playlist, kept_tvg_ids = build_playlist(
+        new_playlist, kept_tvg_ids, used_logos = build_playlist(
             upstream_playlist,
             custom_entries_text,
-            repo_root / "logos",
+            [upstream_dir / "logos", repo_root / "logos"],
             target_prefix,
         )
+        logo_updated, logo_removed = sync_logos(upstream_dir / "logos", repo_root / "logos", used_logos)
         xml_changed = sync_channels_xml(
             upstream_dir / "EPG" / "m3upt.channels.xml",
             repo_root / "EPG" / "m3upt.channels.xml",
@@ -309,7 +325,8 @@ def main() -> int:
             local_playlist.write_text(new_playlist, encoding="utf-8")
 
         print(
-            f"Sync complete: pt_channels={len(kept_tvg_ids)}, logos={logo_changes}, m3u8={m3u8_changes}, "
+            f"Sync complete: pt_channels={len(kept_tvg_ids)}, logos_updated={logo_updated}, "
+            f"logos_removed={logo_removed}, m3u8={m3u8_changes}, "
             f"channels_xml={'updated' if xml_changed else 'unchanged'}, "
             f"playlist={'updated' if playlist_changed else 'unchanged'}, "
             f"drm_keys_matched={sorted(drm_updates.keys())}"
