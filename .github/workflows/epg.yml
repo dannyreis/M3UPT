@@ -1,0 +1,43 @@
+# MIT License — Copyright (c) 2021 LITUATUI
+# Copied from https://github.com/LITUATUI/M3UPT
+# See LICENSE in this repository.
+name: Update EPG
+on:
+  schedule:
+    - cron: "0 0 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  Update-EPG:
+    runs-on: ubuntu-latest
+    steps:
+    
+      - name: checkout
+        uses: actions/checkout@v5
+        
+      - name: checkout iptv-org/epg repo
+        uses: actions/checkout@v5
+        with:
+         repository: iptv-org/epg
+         path: iptv-org-epg
+
+      - name: update EPG
+        run: bash EPG/EPG.sh
+
+      - name: setup git config
+        run: |
+          git config user.name "🤖 R2-D2"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: commit
+        run: |
+          git pull origin main
+          git add EPG/
+          if git diff --cached --quiet; then
+            echo "No EPG changes to commit."
+          else
+            git commit -m "Update EPG"
+            git push origin main
+          fi
