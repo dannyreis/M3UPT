@@ -14,6 +14,7 @@ See LICENSE in this repository.
   <channel site="nostv.pt" site_id="557" lang="pt" xmltv_id="CNNPortugal.pt">CNN Portugal</channel>
   <channel site="nostv.pt" site_id="25" lang="pt" xmltv_id="EuronewsPortuguese.fr">Euronews</channel>
   <channel site="nostv.pt" site_id="49" lang="pt" xmltv_id="ARTV.pt">ARTV</channel>
+  <channel site="vodafone.pt" site_id="2934" lang="pt" xmltv_id="DocuBox.pt">DocuBox</channel>
   <channel site="opto.sic.pt" site_id="549519c3-31fa-42de-a621-15e981082fd9" lang="pt" xmltv_id="SICAltaDefinicao.pt">SIC Alta Definição</channel>
   <channel site="opto.sic.pt" site_id="d47400e0-19d9-4f71-94f4-2b4cfdc1a2ca" lang="pt" xmltv_id="SICReplay.pt">SIC Replay</channel>
   <channel site="tvi.iol.pt" site_id="tvificcao" lang="pt" xmltv_id="TVIFiccao.pt">TVI Ficção</channel>
