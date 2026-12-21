@@ -1,4 +1,4 @@
 #EXTM3U
 #EXT-X-VERSION:3
 #EXT-X-STREAM-INF:BANDWIDTH=1529715,FRAME-RATE=25,RESOLUTION=1280x720,CODECS="avc1.4d4029,mp4a.40.2"
-https://video-auth1.iol.pt/live_tvi_internacional/live_tvi_internacional/edge_servers/tviinternacional-720p/chunks.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTIvMjEvMjAyNiAzOjQ2OjEwIEFNJmhhc2hfdmFsdWU9ckJNZU9FUmJNaEtweDl6SU9EaFRxUT09JnZhbGlkbWludXRlcz0xNDQwJmlkPWFiY2E0ZTk2LWJkODgtNGViYi1hNzZhLTY2MzgyZDNkYzdhNw==
+https://video-auth1.iol.pt/live_tvi_internacional/live_tvi_internacional/edge_servers/tviinternacional-720p/chunks.m3u8?wmsAuthSign=c2VydmVyX3RpbWU9MTIvMjEvMjAyNiAxMToyODoyMCBBTSZoYXNoX3ZhbHVlPUxub0Jzcmw0Y29EVHkyYkVrWFNtNHc9PSZ2YWxpZG1pbnV0ZXM9MTQ0MCZpZD0yMTY4MDdlZC02OWY5LTRmYTEtOWIyMi04YWZlM2EyMjMyZDQ=
